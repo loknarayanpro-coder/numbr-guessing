@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            text-align: center;
+            margin-top: 50px;
+        }
+        
+        .game-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            width: 400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input {
+            padding: 10px;
+            width: 80%;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .past-guesses {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-box">
+        <h1>Guess The Number!</h1>
+        <p>I am thinking of a number between 1 and 100.</p>
+        
+        <input type="number" id="guessInput" placeholder="Enter your guess here">
+        <br>
+        <button id="submitBtn">Submit Guess</button>
+        <button id="restartBtn" style="display: none; background-color: #007bff;">Play Again</button>
+
+        <p id="feedback"></p>
+        <p class="past-guesses">Your guesses: <span id="guessHistory"></span></p>
+    </div>
+
+    <script>
+        // Set up the game variables
+        let randomNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        let guesses = [];
+
+        // Get elements from the HTML
+        const inputField = document.getElementById("guessInput");
+        const submitBtn = document.getElementById("submitBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const feedbackText = document.getElementById("feedback");
+        const historyText = document.getElementById("guessHistory");
+
+        // Function to check the user's guess
+        function checkGuess() {
+            // Get the value from the input field
+            let userGuess = Number(inputField.value);
+            
+            // Basic validation
+            if (userGuess < 1 || userGuess > 100) {
+                feedbackText.innerText = "Please enter a valid number between 1 and 100!";
+                feedbackText.style.color = "red";
+                return;
+            }
+
+            // Update game stats
+            attempts++;
+            guesses.push(userGuess);
+            historyText.innerText = guesses.join(", ");
+
+            // Check if they won or if they need to guess higher/lower
+            if (userGuess === randomNumber) {
+                feedbackText.innerText = "Congratulations! You got it right in " + attempts + " tries!";
+                feedbackText.style.color = "green";
+                
+                // End the game
+                inputField.disabled = true;
+                submitBtn.disabled = true;
+                restartBtn.style.display = "inline-block";
+            } else if (userGuess < randomNumber) {
+                feedbackText.innerText = "Too low! Try again.";
+                feedbackText.style.color = "orange";
+            } else {
+                feedbackText.innerText = "Too high! Try again.";
+                feedbackText.style.color = "orange";
+            }
+
+            // Clear the input box for the next turn
+            inputField.value = "";
+            inputField.focus();
+        }
+
+        // Function to reset the game
+        function resetGame() {
+            randomNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            guesses = [];
+            
+            inputField.disabled = false;
+            submitBtn.disabled = false;
+            inputField.value = "";
+            feedbackText.innerText = "";
+            historyText.innerText = "";
+            restartBtn.style.display = "none";
+        }
+
+        // Event listeners
+        submitBtn.addEventListener("click", checkGuess);
+        restartBtn.addEventListener("click", resetGame);
+
+    </script>
+</body>
+</html>
